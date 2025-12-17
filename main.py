@@ -1,5 +1,4 @@
 import json
-import re
 import random
 import string
 
@@ -25,104 +24,114 @@ def caesar_decrypt(text, shift):
 
 # Password strength checker function (optional)
 def is_strong_password(password):
-    # ...
+    length = len(password) >= 8
+    upper = any(c.isupper() for c in password)
+    lower = any(c.islower() for c in password)
+    digit = any(c.isdigit() for c in password)
+    special = any(c in string.punctuation for c in password)
+
+    return all([length, upper, lower, digit, special])
 
 # Password generator function (optional)
-def generate_password(length):
-     """
-    Generate a random strong password of the specified length.
-
-    Args:
-        length (int): The desired length of the password.
-
-    Returns:
-        str: A random strong password.
+def generate_password(length=12):
     """
+    Generate a random strong password of the specified length.
+    """
+    chars = string.ascii_letters + string.digits + string.punctuation
+    return ''.join(random.choice(chars) for _ in range(length))
 
 # Initialize empty lists to store encrypted passwords, websites, and usernames
 encrypted_passwords = []
 websites = []
 usernames = []
 
+SHIFT = 3  # Caesar cipher shift
+
 # Function to add a new password 
 def add_password():
-    """
-    Add a new password to the password manager.
+    website = input("Enter website: ")
+    username = input("Enter username: ")
 
-    This function should prompt the user for the website, username,  and password and store them to lits with same index. Optionally, it should check password strengh with the function is_strong_password. It may also include an option for the user to
-    generate a random strong password by calling the generate_password function.
+    choice = input("Do you want to generate a random password? (y/n): ")
+    if choice.lower() == "y":
+        password = generate_password()
+        print(f"Generated password: {password}")
+    else:
+        password = input("Enter password: ")
 
-    Returns:
-        None
-    """
+    if not is_strong_password(password):
+        print("Warning: Password is weak!")
+
+    encrypted = caesar_encrypt(password, SHIFT)
+    websites.append(website)
+    usernames.append(username)
+    encrypted_passwords.append(encrypted)
+    print("Password added successfully!")
 
 # Function to retrieve a password 
 def get_password():
-    """
-    Retrieve a password for a given website.
-
-    This function should prompt the user for the website name and
-    then display the username and decrypted password for that website.
-
-    Returns:
-        None
-    """
+    website = input("Enter website to retrieve password: ")
+    if website in websites:
+        index = websites.index(website)
+        username = usernames[index]
+        encrypted = encrypted_passwords[index]
+        decrypted = caesar_decrypt(encrypted, SHIFT)
+        print(f"Website: {website}")
+        print(f"Username: {username}")
+        print(f"Password: {decrypted}")
+    else:
+        print("No password found for this website.")
 
 # Function to save passwords to a JSON file 
 def save_passwords():
- """
-    Save the password vault to a file.
-
-    This function should save passwords, websites, and usernames to a text
-    file named "vault.txt" in a structured format.
-
-    Returns:
-        None
-    """
-
-    Returns:
-        None
-    """
+    data = {
+        "websites": websites,
+        "usernames": usernames,
+        "passwords": encrypted_passwords
+    }
+    with open("vault.txt", "w") as f:
+        json.dump(data, f, indent=4)
+    print("Passwords saved to vault.txt")
 
 # Function to load passwords from a JSON file 
 def load_passwords():
-     """
-    Load passwords from a file into the password vault.
-
-    This function should load passwords, websites, and usernames from a text
-    file named "vault.txt" (or a more generic name) and populate the respective lists.
-
-    Returns:
-        None
-
-  # Main method
-def main():
-# implement user interface 
-
-  while True:
-    print("\nPassword Manager Menu:")
-    print("1. Add Password")
-    print("2. Get Password")
-    print("3. Save Passwords")
-    print("4. Load Passwords")
-    print("5. Quit")
-    
-    choice = input("Enter your choice: ")
-    
-    if choice == "1":
-        add_password()
-    elif choice == "2":
-        get_password()
-    elif choice == "3":
-        save_passwords()
-    elif choice == "4":
-        passwords = load_passwords()
+    global websites, usernames, encrypted_passwords
+    try:
+        with open("vault.txt", "r") as f:
+            data = json.load(f)
+            websites = data["websites"]
+            usernames = data["usernames"]
+            encrypted_passwords = data["passwords"]
         print("Passwords loaded successfully!")
-    elif choice == "5":
-        break
-    else:
-        print("Invalid choice. Please try again.")
+    except FileNotFoundError:
+        print("No vault file found. Starting fresh.")
+
+# Main method
+def main():
+    while True:
+        print("\nPassword Manager Menu:")
+        print("1. Add Password")
+        print("2. Get Password")
+        print("3. Save Passwords")
+        print("4. Load Passwords")
+        print("5. Quit")
+        
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            add_password()
+        elif choice == "2":
+            get_password()
+        elif choice == "3":
+            save_passwords()
+        elif choice == "4":
+            load_passwords()
+        elif choice == "5":
+            break
+        else:
+            print("Invalid choice. Please try again.")
 
 # Execute the main function when the program is run
 if __name__ == "__main__":
     main()
+
